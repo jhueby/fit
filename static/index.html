@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Fit</title>
+<meta name="theme-color" content="#0b0b0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/insights.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img class="logo" src="/static/img/mark-64.png" width="28" height="28" alt="">
+    <h1>Fit</h1><span class="who" id="who"></span>
+    <span class="spacer"></span>
+    <span class="status" id="status" aria-live="polite"></span>
+    <button id="syncBtn" class="hidden" aria-label="Sync with WHOOP now"><span class="ico" aria-hidden="true">&#x21bb;</span><span class="txt">Sync now</span></button>
+    <a class="btn hidden" id="exportBtn" href="/export.csv">Export CSV</a>
+  </header>
+
+  <section class="card connect hidden" id="connect">
+    <img class="connect-mark" src="/static/img/icon-192.png" width="72" height="72" alt="">
+    <h2>Connect your WHOOP account</h2>
+    <p>Fit reads your recovery, sleep, strain and workouts through WHOOP's official API and keeps
+      a full copy on this server. Nothing is shared with anyone else.</p>
+    <a class="btn primary" href="/auth/login" id="connectBtn">Connect WHOOP</a>
+    <p class="muted" id="authErr"></p>
+  </section>
+
+  <main id="main" class="hidden">
+    <section class="banner" aria-label="Summary">
+      <div class="greet" id="greet"></div>
+      <div class="summary" id="summary"></div>
+    </section>
+    <section class="card vcard hidden" id="verdictCard" aria-label="Today's verdict">
+      <div class="vhead" id="verdictHead" aria-live="polite"></div>
+      <ul class="why" id="verdictWhy"></ul>
+      <div class="hrvline" id="hrvLine"></div>
+      <details class="rules"><summary>How this is decided</summary><ul id="verdictRules"></ul></details>
+    </section>
+
+    <div class="filters" role="toolbar" aria-label="Date range and view">
+      <div class="seg" id="range">
+        <button data-days="30">30 days</button>
+        <button data-days="90">90 days</button>
+        <button data-days="180">6 months</button>
+        <button data-days="365">1 year</button>
+        <button data-days="0">All</button>
+      </div>
+      <div class="seg" id="view">
+        <button data-view="charts">Charts</button>
+        <button data-view="table">Table</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="today">
+        <div class="hero" id="hero"></div>
+        <div class="tiles" id="tiles"></div>
+      </div>
+    </section>
+
+    <section class="card hidden" id="tagsCard">
+      <div class="taghead">
+        <h2>Log your day</h2>
+        <div class="daynav">
+          <button id="tagPrev" aria-label="Previous day">&#8249;</button>
+          <span id="tagDay"></span>
+          <button id="tagNext" aria-label="Next day">&#8250;</button>
+        </div>
+      </div>
+      <p class="sub">Tap what happened that day; its effect shows in the next morning's recovery. Once you log a day,
+        tags you didn't tap count as "no".</p>
+      <div class="chips" id="tagChips" role="group" aria-label="Tags for this day"></div>
+      <form id="tagAdd" class="tagadd hidden"><input id="tagNew" maxlength="40" placeholder="New tag, e.g. Late workout" aria-label="New tag name"><button class="primary">Add</button></form>
+      <textarea id="tagNote" rows="2" maxlength="1000" placeholder="Note (optional)" aria-label="Note for this day"></textarea>
+      <div class="tagfoot">
+        <div class="recent" id="tagRecent"></div>
+        <span class="muted" id="tagSaved" role="status"></span>
+        <span class="spacer"></span>
+        <button id="tagAddBtn">+ Tag</button>
+        <button id="tagEditBtn">Edit tags</button>
+        <label class="btn" for="journalFile">Import WHOOP journal</label>
+        <input type="file" id="journalFile" accept=".csv,text/csv" hidden>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Body signals</h2>
+      <p class="sub">Latest night compared with your own normal range (previous 30 days, ±1.5 SD).
+        Several signals off at once often shows up a day or two before illness, or after hard training,
+        alcohol or a late night.</p>
+      <div id="signals"></div>
+    </section>
+
+    <section class="card hidden" id="ledgerCard">
+      <h2>Sleep debt &amp; regularity</h2>
+      <p class="sub">Debt = WHOOP's baseline need minus what you slept (naps included) over the last 14 nights,
+        recent nights counting most. Regular sleep times matter as much as total hours.</p>
+      <div class="tiles ledger" id="ledgerStats"></div>
+      <div class="chart" id="debtChart"></div>
+      <div class="strip" id="strip"></div>
+    </section>
+
+    <section class="card" id="chartsCard">
+      <h2>Trends</h2>
+      <p class="sub">The shaded band is your normal range: the average of the 30 days before each day, ±1 SD.</p>
+      <div class="legend"><span><i class="k-line"></i>Daily value</span><span><i class="k-band"></i>Your normal range</span></div>
+      <div class="multiples" id="multiples"></div>
+    </section>
+
+    <section class="card" id="sleepCard">
+      <h2>Sleep stages</h2>
+      <p class="sub">Hours per night (main sleep, naps excluded).</p>
+      <div class="legend" id="sleepLegend"></div>
+      <div class="chart" id="sleepChart" tabindex="0" aria-label="Sleep stages per night; use arrow keys to move between nights"></div>
+    </section>
+
+    <section class="card hidden" id="tableCard">
+      <h2>Daily data</h2>
+      <p class="sub">Every value behind the charts.</p>
+      <div class="scroll"><table id="dayTable"></table></div>
+    </section>
+
+    <section class="card">
+      <h2>Workouts</h2>
+      <p class="sub">Heart-rate zones run from zone 0 (lightest) to zone 5 (darkest).</p>
+      <div class="scroll"><table id="workoutTable"></table></div>
+    </section>
+    <section class="card hidden" id="healthCard">
+      <details><summary id="healthSummary"></summary><div id="healthBody"></div></details>
+    </section>
+  </main>
+  <footer>Your data stays on your own server · <a href="/export.csv">Export CSV</a> · <a href="/privacy">Privacy</a></footer>
+</div>
+<div class="tip" id="tip" role="status"></div>
+</body>
+</html>

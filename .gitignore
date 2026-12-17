@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+
+# secrets and health data stay out of git
+fit.env
+.env*
+*.db
+*.db-*
+*.csv
+
+.claude/

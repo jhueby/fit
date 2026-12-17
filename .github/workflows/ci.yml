@@ -1,0 +1,30 @@
+name: CI
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "${{ matrix.python }}"}
+      - run: python -m compileall -q .
+      - run: python -m unittest discover tests
+      - run: node --check static/app.js && node --check static/insights.js
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp fit.env.example fit.env
+      - run: docker compose up -d --build --wait --wait-timeout 90
+      - run: curl -fsS http://127.0.0.1:8099/api/status
+      - if: always()
+        run: docker compose logs; docker compose down -v

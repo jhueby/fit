@@ -1,0 +1,26 @@
+# docker compose up -d --build
+services:
+  fit:
+    build: .
+    container_name: fit
+    restart: unless-stopped
+    env_file: fit.env              # copy fit.env.example
+    ports:
+      - "127.0.0.1:8099:8099"      # this machine only; use "8099:8099" to open it to your network
+    volumes:
+      - fit-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "2"}
+
+volumes:
+  fit-data:
